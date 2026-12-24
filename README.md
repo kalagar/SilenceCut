@@ -48,9 +48,9 @@ python3 python/silence_cutter.py -i input.mp4 -o output.mp4
 | `-y`, `--overwrite` | Replace the output file if it exists | off |
 | `-sl`, `--silence_level` | Sound below minus this many dB is silence | `30` |
 | `-sd`, `--silence_duration` | Shortest silence to cut, in seconds | `0.5` |
-| `-vc`, `--video_codec` | Video codec | `libx264` |
+| `-vc`, `--video_codec` | Video codec. `h264` uses the Mac's hardware encoder and falls back to `libx264`; elsewhere it is `libx264` | `h264` |
 | `-vb`, `--video_bitrate` | Video bitrate | `8M` |
-| `-vp`, `--video_preset` | Encoding speed | `medium` |
+| `-vp`, `--video_preset` | Encoding speed (ignored by the Mac's hardware encoder) | `medium` |
 | `-vpr`, `--video_profile` | H.264 profile (ignored for `libx265`) | `high` |
 | `-ac`, `--audio_codec` | Audio codec | `aac` |
 | `-ab`, `--audio_bitrate` | Audio bitrate | `128k` |

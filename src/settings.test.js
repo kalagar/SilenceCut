@@ -8,13 +8,13 @@ for (const platform of Object.keys(PLATFORMS)) {
   for (const quality of Object.keys(QUALITIES)) {
     const preset = presetSettings(platform, quality);
     assert(!("level" in preset) && !("duration" in preset)); // Quality must not change what is cut
-    cutterArgs({ ...silence, videoCodec: "libx264", ...preset }); // Throws if invalid
+    cutterArgs({ ...silence, videoCodec: "h264", ...preset }); // Throws if invalid
   }
 }
 
-const valid = { ...silence, videoCodec: "libx264", ...presetSettings("tiktok", "low") };
+const valid = { ...silence, videoCodec: "h264", ...presetSettings("tiktok", "low") };
 assert.deepStrictEqual(cutterArgs(valid).slice(0, 8), [
-  "-sl", "30", "-sd", "0.5", "-vc", "libx264", "-vb", "1500k",
+  "-sl", "30", "-sd", "0.5", "-vc", "h264", "-vb", "1500k",
 ]);
 for (const bad of [{ level: 30 }, { level: NaN }, { videoCodec: "-y" }, { videoBitrate: "8M" }]) {
   assert.throws(() => cutterArgs({ ...valid, ...bad }), /Check the/);
