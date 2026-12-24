@@ -193,3 +193,5 @@ build/
 
 # Production build
 /build
+# Swift
+.build/

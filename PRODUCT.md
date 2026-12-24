@@ -28,6 +28,7 @@ Private and local: videos stay on the user's computer.
 - Distribution goal: a ready-to-use download that non-technical creators can just open. Not true yet: Python 3 and FFmpeg are not bundled and must be installed on the computer.
 - Video is converted to 8-bit 4:2:0, so HDR and 4:2:2 detail is not kept.
 - Videos with a variable frame rate may drift out of sync.
+- Decided 2026-12-24: the next version is a Mac-only Swift app using Apple's design system. It opens MP4, MOV and M4V only and needs no Python or FFmpeg. The facts above describe the current Electron app, which stays for now. Main screen plan: `docs/main-screen-plan.md`.
 
 ## Brand Commitments
 - The confirmed name is SilenceCut. The app window still says "Silence Cutter".
