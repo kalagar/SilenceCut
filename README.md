@@ -1,120 +1,76 @@
 # SilenceCut
 
-* SilenceCut is a simple tool to remove silence from video files.
-* It's a simple wrapper around FFmpeg.
-* It's written in Python and uses the `ffmpeg-python` library.
-* It's a command line tool.
+A desktop app that removes the silent parts from videos. Videos stay on your computer.
+
+* Add one video or a whole queue, by file picker or drag and drop.
+* Choose how quiet and how long a pause must be before it is cut.
+* Use encoding presets for YouTube, Instagram, TikTok, Facebook, X and LinkedIn, or set
+  the codec, bitrate and other options yourself.
+
+The same cutter also works from the command line.
 
 ## Prerequisites
 
-* Python 3.x
-* FFmpeg
+* [Python 3](https://www.python.org/downloads/)
+* [FFmpeg](https://ffmpeg.org/download.html), with `ffmpeg` and `ffprobe` on your `PATH`
+* [Node.js](https://nodejs.org/), to run or build the app from source
 
-## Installation
+On macOS: `brew install python3 ffmpeg node`
 
-### macOS (using Homebrew)
+On Ubuntu/Debian: `sudo apt install python3 ffmpeg nodejs npm`
 
-```bash
-brew install python3
-brew install ffmpeg
-```
+On Windows, add FFmpeg to your `PATH` with this
+[guide](https://www.wikihow.com/Install-FFmpeg-on-Windows).
 
-### Ubuntu/Debian
-
-```bash
-sudo apt update
-sudo apt install python3 python3-pip ffmpeg
-```
-
-### Windows
-
-1. Install [Python 3](https://www.python.org/downloads/).
-2. Install [FFmpeg](https://ffmpeg.org/download.html).
-   * You may download it directly from [here](https://www.gyan.dev/ffmpeg/builds/#release-builds).
-   * Then add it to your system PATH with this [guide](https://www.wikihow.com/Install-FFmpeg-on-Windows).
-
-### Install Python dependencies
+## Run the app
 
 ```bash
-pip install ffmpeg-python
+npm install
+npm start
 ```
 
-## Usage
+`npm run make` builds an installable package in `out/`. Python and FFmpeg are not bundled,
+so they must be installed on any computer that runs it.
+
+Results are saved as `<name>-cut`, next to each video or in a folder you choose. Existing
+files are never replaced. Formats other than MP4, MOV, M4V and MKV are saved as MP4.
+
+## Command line
 
 ```bash
-python3 silencecut.py -i '<path_to_input_file>' -o '<path_to_output_file>'
+python3 python/silence_cutter.py -i input.mp4 -o output.mp4
 ```
 
-### Example
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `-i`, `--input` | Input video (required) | |
+| `-o`, `--output` | Output video (required) | |
+| `-y`, `--overwrite` | Replace the output file if it exists | off |
+| `-sl`, `--silence_level` | Sound below minus this many dB is silence | `30` |
+| `-sd`, `--silence_duration` | Shortest silence to cut, in seconds | `0.5` |
+| `-vc`, `--video_codec` | Video codec | `libx264` |
+| `-vb`, `--video_bitrate` | Video bitrate | `8M` |
+| `-vp`, `--video_preset` | Encoding speed | `medium` |
+| `-vpr`, `--video_profile` | H.264 profile (ignored for `libx265`) | `high` |
+| `-ac`, `--audio_codec` | Audio codec | `aac` |
+| `-ab`, `--audio_bitrate` | Audio bitrate | `128k` |
+| `-asr`, `--audio_sample_rate` | Audio sample rate | `48000` |
+
+If speech gets cut, raise `--silence_level` (in the app, use a lower number such as -40 dB).
+If pauses are left in, do the opposite.
+
+## Known limits
+
+* Video is converted to 8-bit 4:2:0, so HDR and 4:2:2 detail is not kept.
+* Videos with a variable frame rate, such as some phone and screen recordings, may drift
+  out of sync.
+
+## Tests
 
 ```bash
-python3 silencecut.py -i ~/Desktop/input.mp4 -o ~/Desktop/output.mp4 --video_codec libx264 --video_bitrate 8M --video_preset medium --video_profile high --audio_codec aac --audio_bitrate 128k --audio_sample_rate 48000 --silence_level 30 --silence_duration 0.5
+npm test
 ```
-
-## Options
-
-`-i` or `--input` : Path to the input video file. (***Required***)
-
-`-o` or `--output` : Path to the output video file. (***Required***)
-
-`-sl` or `--silence_level` : Silence level in dB. (*Optional*, default: `30`)
-
-`-sd` or `--silence_duration` : Silence duration in seconds. (*Optional*, default: `0.5`)
-
-`-vc` or `--video_codec` : Video codec. (*Optional*, default: `libx264`)
-
-`-vb` or `--video_bitrate` : Video bitrate. (*Optional*, default: `8m`)
-
-`-vp` or `--video_preset` : Video preset. (*Optional*, default: `medium`)
-
-`-vpr` or `--video_profile` : Video profile. (*Optional*, default: `high`)
-
-`-ac` or `--audio_codec` : Audio codec. (*Optional*, default: `aac`)
-
-`-ab` or `--audio_bitrate` : Audio bitrate. (*Optional*, default: `128k`)
-
-`-asr` or `--audio_sample_rate` : Audio sample rate. (*Optional*, default: `48000`)
-
-## Recommended Values for YouTube Videos
-
-1. **Video Codec**: `libx264`
-2. **Video Bitrate**: Depending on the resolution and frame rate, YouTube recommends:
-   * 1080p at 30fps: 8 Mbps
-   * 1080p at 60fps: 12 Mbps
-   * 1440p at 30fps: 16 Mbps
-   * 1440p at 60fps: 24 Mbps
-   * 2160p at 30fps: 35-45 Mbps
-   * 2160p at 60fps: 53-68 Mbps
-3. **Video Preset**: `medium` (for a balance between encoding speed and quality)
-4. **Video Profile**: `high`
-5. **Audio Codec**: `aac`
-6. **Audio Bitrate**: 128 kbps or higher (e.g., 192 kbps or 256 kbps for better quality)
-7. **Audio Sample Rate**: 48 kHz
-
-### Example Values for 1080p at 30fps
-
-* **Video Bitrate**: `8M`
-* **Audio Bitrate**: `192k`
-* **Silence Level**: `40` (depending on the noise level in the video, adjust as needed)
-* **Silence Duration**: `0.5` (to quickly cut out short silent parts)
-
-## Error Handling
-
-If you encounter issues, check the following:
-
-1. **FFmpeg Not Found**: Ensure FFmpeg is installed and added to your system PATH.
-2. **Permission Denied**: Ensure you have permission to read the input file and write to the output file's location.
-3. **Invalid Input**: Ensure the input file path and format are correct.
-
-## Contributing
-
-1. Fork the repository.
-2. Create a new branch (`git checkout -b feature-branch`).
-3. Make your changes.
-4. Commit your changes (`git commit -am 'Add new feature'`).
-5. Push to the branch (`git push origin feature-branch`).
-6. Create a new Pull Request.
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+MIT

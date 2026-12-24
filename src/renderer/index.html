@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'" />
+    <title>Silence Cutter</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>Silence Cutter</h1>
+    <button type="button" id="choose">
+      <strong>Add videos</strong>
+      <span>or drop them here</span>
+    </button>
+    <ul id="queue" aria-label="Videos"></ul>
+
+    <form id="form">
+      <fieldset id="controls">
+        <label for="level">Treat as silence below</label>
+        <span><input id="level" type="number" value="-30" min="-90" max="-1" step="1" required /> dB</span>
+
+        <label for="duration">Cut silences longer than</label>
+        <span><input id="duration" type="number" value="0.5" min="0.1" max="60" step="0.1" required /> seconds</span>
+
+        <label for="platform">Optimize for</label>
+        <span>
+          <select id="platform"></select>
+          <select id="quality" aria-label="Quality"></select>
+        </span>
+
+        <details>
+          <summary>Advanced</summary>
+          <div class="grid">
+            <label for="videoCodec">Video codec</label>
+            <select id="videoCodec">
+              <option value="libx264">H.264</option>
+              <option value="libx265">H.265 (smaller, slower)</option>
+            </select>
+
+            <label for="videoBitrate">Video bitrate</label>
+            <span><input id="videoBitrate" type="number" min="0.1" max="200" step="0.1" required /> Mbps</span>
+
+            <label for="encoderPreset">Encoding speed</label>
+            <select id="encoderPreset">
+              <option value="ultrafast">Ultrafast</option>
+              <option value="superfast">Superfast</option>
+              <option value="veryfast">Very fast</option>
+              <option value="faster">Faster</option>
+              <option value="fast">Fast</option>
+              <option value="medium">Medium</option>
+              <option value="slow">Slow</option>
+              <option value="slower">Slower</option>
+              <option value="veryslow">Very slow</option>
+            </select>
+
+            <label for="profile">H.264 profile</label>
+            <select id="profile">
+              <option value="baseline">Baseline</option>
+              <option value="main">Main</option>
+              <option value="high">High</option>
+            </select>
+
+            <label for="audioBitrate">Audio bitrate</label>
+            <span><input id="audioBitrate" type="number" min="32" max="512" step="1" required /> kbps</span>
+
+            <label for="sampleRate">Sample rate</label>
+            <select id="sampleRate">
+              <option value="44100">44.1 kHz</option>
+              <option value="48000">48 kHz</option>
+            </select>
+          </div>
+        </details>
+
+        <span>Save to <span id="folder">the same folder as each video</span></span>
+        <button type="button" id="choose-folder">Change…</button>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" id="start" disabled>Cut silence</button>
+        <button type="button" id="cancel" hidden>Cancel</button>
+      </div>
+    </form>
+    <p id="status" role="status"></p>
+
+    <script src="presets.js"></script>
+    <script src="renderer.js"></script>
+  </body>
+</html>
