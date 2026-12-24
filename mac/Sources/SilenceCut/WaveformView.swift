@@ -1,12 +1,18 @@
 import SilenceCore
 import SwiftUI
 
+/// Obsidian Gold. The design system is dark only, so the light values are derived from it.
 extension Color {
-    /// The waveform. Dark appearance needs a brighter green to stand out.
-    static let speech = adaptive(light: 0x0B6E5F, dark: 0x35B89C)
-    /// Buttons and sliders. Stays deep enough for white text in both appearances.
-    static let control = adaptive(light: 0x0B6E5F, dark: 0x12806E)
-    static let supporting = Color.primary.opacity(0.68)
+    /// The waveform, sliders and outlines. Bright gold is too faint on white, so light uses a deeper one.
+    static let accent = adaptive(light: 0x966800, dark: 0xF8CE5C)
+    /// Fill for main buttons in both appearances, always with `onGold` on top.
+    static let gold = adaptive(light: 0xF8CE5C, dark: 0xF8CE5C)
+    static let onGold = adaptive(light: 0x0B0C10, dark: 0x0B0C10)
+    static let ink = adaptive(light: 0x0B0C10, dark: 0xF4F5F8)
+    static let supporting = adaptive(light: 0x404658, dark: 0xA8B0C2)
+    static let canvas = adaptive(light: 0xF4F5F8, dark: 0x0B0C10)
+    static let canvasGlow = adaptive(light: 0xFFFFFF, dark: 0x161A26)
+    static let raised = adaptive(light: 0xFFFFFF, dark: 0x161922)
 
     private static func adaptive(light: Int, dark: Int) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
@@ -166,12 +172,12 @@ private struct WaveformCanvas: View {
                 if open > 0 {
                     context.fill(
                         Path(roundedRect: CGRect(x: left, y: 0, width: width, height: size.height), cornerRadius: min(5, width / 2)),
-                        with: .color(.primary.opacity((pause.id == hovered ? 0.13 : 0.07) * open)))
+                        with: .color(.ink.opacity((pause.id == hovered ? 0.13 : 0.07) * open)))
                 }
                 if closed > 0 {
                     context.fill(
                         Path(CGRect(x: left - 0.5, y: 0, width: 1, height: size.height)),
-                        with: .color(.primary.opacity(0.16 * closed)))
+                        with: .color(.ink.opacity(0.16 * closed)))
                 }
             }
 
@@ -201,16 +207,16 @@ private struct WaveformCanvas: View {
                     speech.addRoundedRect(in: bar, cornerSize: CGSize(width: 1.5, height: 1.5))
                 }
             }
-            context.fill(quiet, with: .color(.primary.opacity(0.28 * open)))
-            context.fill(speech, with: .color(.speech))
+            context.fill(quiet, with: .color(.ink.opacity(0.28 * open)))
+            context.fill(speech, with: .color(.accent))
 
             for pause in visible where pause.isKept {
                 let left = x(pause.range.lowerBound)
                 let frame = CGRect(x: left, y: 0.75, width: x(pause.range.upperBound) - left, height: size.height - 1.5)
                 context.stroke(
                     Path(roundedRect: frame, cornerRadius: min(5, frame.width / 2)),
-                    with: .color(.speech), lineWidth: pause.id == hovered ? 2.5 : 1.5)
-                let label = context.resolve(Text("Kept").font(.caption.weight(.medium)).foregroundStyle(Color.speech))
+                    with: .color(.accent), lineWidth: pause.id == hovered ? 2.5 : 1.5)
+                let label = context.resolve(Text("Kept").font(.caption.weight(.medium)).foregroundStyle(Color.accent))
                 if label.measure(in: size).width + 8 < frame.width {
                     context.draw(label, at: CGPoint(x: frame.midX, y: 14))
                 }
@@ -221,25 +227,25 @@ private struct WaveformCanvas: View {
             line.move(to: CGPoint(x: 0, y: lineY))
             line.addLine(to: CGPoint(x: size.width, y: lineY))
             context.stroke(
-                line, with: .color(.primary.opacity(lineIsActive ? 0.9 : 0.55)),
+                line, with: .color(.ink.opacity(lineIsActive ? 0.9 : 0.55)),
                 style: StrokeStyle(lineWidth: lineIsActive ? 1.5 : 1, dash: [4, 3]))
             let label = context.resolve(
                 Text("\(level, format: .number.precision(.fractionLength(0))) dB")
-                    .font(.caption.weight(.medium).monospacedDigit()).foregroundStyle(.primary))
+                    .font(.caption.weight(.medium).monospacedDigit()).foregroundStyle(Color.ink))
             let labelSize = label.measure(in: size)
             let tag = CGRect(
                 x: size.width - labelSize.width - 14, y: lineY - labelSize.height / 2 - 3,
                 width: labelSize.width + 14, height: labelSize.height + 6)
             let shape = Path(roundedRect: tag, cornerRadius: tag.height / 2)
-            context.fill(shape, with: .color(Color(nsColor: .controlBackgroundColor)))
-            context.stroke(shape, with: .color(.primary.opacity(lineIsActive ? 0.9 : 0.35)), lineWidth: 1)
+            context.fill(shape, with: .color(.raised))
+            context.stroke(shape, with: .color(.ink.opacity(lineIsActive ? 0.9 : 0.35)), lineWidth: 1)
             context.draw(label, at: CGPoint(x: tag.midX, y: tag.midY))
 
             let playhead = x(now)
             if (-1...size.width + 1).contains(playhead) {
                 context.fill(
                     Path(roundedRect: CGRect(x: playhead - 1, y: 0, width: 2, height: size.height), cornerRadius: 1),
-                    with: .color(.primary))
+                    with: .color(.ink))
             }
         }
     }
@@ -304,7 +310,7 @@ private struct OverviewCanvas: View {
                 let height = max(2, Scale.height(peak: loudness.peak(from: time, to: time + min(1, 3 / scale))) * (size.height - inset * 2))
                 bars.addRect(CGRect(x: x, y: size.height - inset - height, width: 2, height: height))
             }
-            context.fill(bars, with: .color(.speech.opacity(0.55)))
+            context.fill(bars, with: .color(.accent.opacity(0.55)))
 
             // True to scale, but never too small to grab.
             let trueWidth = min(size.width, span * scale)
@@ -313,15 +319,15 @@ private struct OverviewCanvas: View {
             let frame = Path(
                 roundedRect: CGRect(x: left + 0.75, y: 0.75, width: width - 1.5, height: size.height - 1.5),
                 cornerRadius: 5)
-            context.fill(frame, with: .color(.speech.opacity(0.16)))
-            context.stroke(frame, with: .color(.speech), lineWidth: 1.5)
+            context.fill(frame, with: .color(.accent.opacity(0.16)))
+            context.stroke(frame, with: .color(.accent), lineWidth: 1.5)
 
             let playhead = cuts.position(of: now, closed: closed) * scale
             context.fill(
                 Path(CGRect(x: min(playhead, size.width - 1), y: 0, width: 1, height: size.height)),
-                with: .color(.primary))
+                with: .color(.ink))
         }
-        .background(.primary.opacity(0.05), in: .rect(cornerRadius: 6))
+        .background(Color.ink.opacity(0.05), in: .rect(cornerRadius: 6))
     }
 }
 

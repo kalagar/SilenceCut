@@ -22,7 +22,7 @@ The app uses Apple's design system throughout: standard window, sidebar, toolbar
 - One glass panel below it holds playback, waveform, overview and the three cut controls.
 - The new length (9:05) is the standout number.
 - Waveform bars rise from a baseline. Speech stands above the silence line and pauses stay under it, so the line shows exactly what counts as silence.
-- One accent: green `#0B6E5F`, with a brighter green (`#35B89C`) for the waveform in dark appearance.
+- One accent: gold, from the Obsidian Gold design system. Dark uses `#F8CE5C` on `#0B0C10`; light uses a deeper gold, `#966800`, on `#F4F5F8`. Main buttons are `#F8CE5C` with `#0B0C10` text in both.
 - Unlike the pictures: a taller waveform with no loose gaps around it, and an overview frame that shows the true visible part but never gets too small to grab.
 
 ## Layout

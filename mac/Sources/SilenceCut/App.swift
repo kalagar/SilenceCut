@@ -12,7 +12,8 @@ struct SilenceCutApp: App {
         Window("SilenceCut", id: "main") {
             ContentView(project: project, isChoosing: $isChoosing)
                 .frame(minWidth: 760, minHeight: 560)
-                .tint(.control)
+                .foregroundStyle(Color.ink)
+                .tint(.accent)
         }
         .defaultSize(width: 1100, height: 760)
         .commands {
@@ -51,10 +52,12 @@ struct ContentView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
+            EllipticalGradient(colors: [.canvasGlow, .canvas], center: .top, endRadiusFraction: 0.7).ignoresSafeArea()
             if isTargeted {
                 RoundedRectangle(cornerRadius: 14).strokeBorder(.tint, lineWidth: 3).padding(8)
             }
         }
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .navigationTitle(project.name.isEmpty ? "SilenceCut" : project.name)
         .toolbar {
             if project.phase == .ready {
@@ -99,12 +102,12 @@ struct ContentView: View {
 
     private var welcome: some View {
         VStack(spacing: 14) {
-            Image(systemName: "waveform").font(.system(size: 44, weight: .light)).foregroundStyle(Color.speech)
+            Image(systemName: "waveform").font(.system(size: 44, weight: .light)).foregroundStyle(Color.accent)
                 .accessibilityHidden(true)
             Text("Drop a video to find its pauses").font(.title2.weight(.semibold))
             Text("Videos stay on your Mac.").foregroundStyle(Color.supporting)
-            Button("Open Video…") { isChoosing = true }
-                .buttonStyle(.glassProminent).controlSize(.large).padding(.top, 6)
+            Button { isChoosing = true } label: { Text("Open Video…").foregroundStyle(Color.onGold) }
+                .buttonStyle(.glassProminent).tint(.gold).controlSize(.large).padding(.top, 6)
         }
     }
 
@@ -147,16 +150,19 @@ struct ContentView: View {
             tuning
         }
         .padding(18)
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
+        // Not glass: glass drops its tint and turns gray whenever the window is inactive.
+        .background(Color.raised, in: .rect(cornerRadius: 22))
+        .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(Color.ink.opacity(0.14)) }
         .layoutPriority(1)
     }
 
     private var transport: some View {
         HStack(spacing: 14) {
-            Button(project.isPlaying ? "Pause" : "Play", systemImage: project.isPlaying ? "pause.fill" : "play.fill") {
-                project.togglePlay()
+            Button { project.togglePlay() } label: {
+                Label(project.isPlaying ? "Pause" : "Play", systemImage: project.isPlaying ? "pause.fill" : "play.fill")
+                    .foregroundStyle(Color.onGold)
             }
-            .labelStyle(.iconOnly).buttonStyle(.glassProminent).buttonBorderShape(.circle).controlSize(.large)
+            .labelStyle(.iconOnly).buttonStyle(.glassProminent).tint(.gold).buttonBorderShape(.circle).controlSize(.large)
             .contentTransition(.symbolEffect(.replace))
 
             TimelineView(.animation(minimumInterval: 0.1, paused: !project.isPlaying)) { _ in
