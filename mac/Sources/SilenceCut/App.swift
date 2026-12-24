@@ -199,27 +199,40 @@ struct ContentView: View {
     }
 
     private var tuning: some View {
+        // In a narrow window the titles move above the sliders, which would otherwise be too short to use.
+        ViewThatFits(in: .horizontal) {
+            settings(in: AnyLayout(HStackLayout(spacing: 10)))
+            settings(in: AnyLayout(VStackLayout(alignment: .leading, spacing: 4)))
+        }
+    }
+
+    private func settings(in layout: AnyLayout) -> some View {
         @Bindable var project = project
         return HStack(spacing: 32) {
-            setting("Silence below", unit: "dB", value: $project.level, range: Project.levels, step: 1)
-            setting("Longer than", unit: "s", value: $project.length, range: Project.lengths, step: 0.1)
+            setting("Silence below", unit: "dB", value: $project.level, range: Project.levels, step: 1, in: layout)
+            setting("Longer than", unit: "s", value: $project.length, range: Project.lengths, step: 0.1, in: layout)
+            setting("Breathing room", unit: "s", value: $project.margin, range: Project.margins, step: 0.05, in: layout)
         }
     }
 
     private func setting(
-        _ title: String, unit: String, value: Binding<Double>, range: ClosedRange<Double>, step: Double
+        _ title: String, unit: String, value: Binding<Double>, range: ClosedRange<Double>, step: Double,
+        in layout: AnyLayout
     ) -> some View {
         // Rounding here avoids the tick marks a stepped slider draws.
         let rounded = Binding(
             get: { value.wrappedValue },
             set: { value.wrappedValue = min(max(range.lowerBound, ($0 / step).rounded() * step), range.upperBound) })
-        return HStack(spacing: 10) {
+        let digits = step < 0.1 ? 2 : step < 1 ? 1 : 0
+        return layout {
             Text(title).fixedSize()
-            Slider(value: rounded, in: range) { Text(title) }.labelsHidden()
-            TextField(title, value: rounded, format: .number.precision(.fractionLength(step < 1 ? 1 : 0)))
-                .labelsHidden().multilineTextAlignment(.trailing).monospacedDigit().frame(width: 48)
-                .onSubmit { isFocused = true }
-            Text(unit).foregroundStyle(Color.supporting)
+            HStack(spacing: 10) {
+                Slider(value: rounded, in: range) { Text(title) }.labelsHidden().frame(minWidth: 80, idealWidth: 80)
+                TextField(title, value: rounded, format: .number.precision(.fractionLength(digits)))
+                    .labelsHidden().multilineTextAlignment(.trailing).monospacedDigit().frame(width: 48)
+                    .onSubmit { isFocused = true }
+                Text(unit).foregroundStyle(Color.supporting)
+            }
         }
     }
 

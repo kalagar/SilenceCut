@@ -3,27 +3,36 @@ import AVFoundation
 /// What is removed from a video, and where every moment lands once it is.
 public struct Cuts: Sendable, Equatable {
     public struct Pause: Sendable, Equatable, Identifiable {
+        /// The whole detected pause.
         public let range: Range<Double>
         public let isKept: Bool
+        /// The part that is cut, if any. A kept pause loses nothing, nor does one the margins use up.
+        public let removed: Range<Double>?
         public var id: Double { range.lowerBound }
     }
 
     public let duration: Double
     public let pauses: [Pause]
-    /// The pauses that are removed, in order.
+    /// The parts that are cut, in order.
     public let removed: [Range<Double>]
     /// `before[i]` is the time removed by the cuts ahead of cut `i`.
     private let before: [Double]
     public let removedTime: Double
 
     /// `kept` holds the pauses the user chose to keep. They survive a change of settings:
-    /// any pause that overlaps one of them stays.
-    public init(duration: Double, pauses: [Range<Double>], kept: [Range<Double>] = []) {
+    /// any pause that overlaps one of them stays. `margin` is how many seconds of a pause
+    /// are left at each side of its cut.
+    public init(duration: Double, pauses: [Range<Double>], kept: [Range<Double>] = [], margin: Double = 0) {
         self.duration = duration
         self.pauses = pauses.map { pause in
-            Pause(range: pause, isKept: kept.contains { $0.overlaps(pause) })
+            let isKept = kept.contains { $0.overlaps(pause) }
+            // No speech touches the start or end of the video, so no margin is needed there.
+            let start = pause.lowerBound <= 0 ? pause.lowerBound : pause.lowerBound + margin
+            let end = pause.upperBound >= duration ? pause.upperBound : pause.upperBound - margin
+            // The tiny allowance stops floating point from leaving a sliver of a used-up pause.
+            return Pause(range: pause, isKept: isKept, removed: isKept || end - start < 1e-6 ? nil : start..<end)
         }
-        removed = self.pauses.filter { !$0.isKept }.map(\.range)
+        removed = self.pauses.compactMap(\.removed)
         var total = 0.0
         before = removed.map { cut in
             defer { total += cut.upperBound - cut.lowerBound }

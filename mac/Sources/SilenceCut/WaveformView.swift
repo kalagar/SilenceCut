@@ -79,7 +79,9 @@ struct WaveformView: View {
         .accessibilityLabel("Waveform")
         .accessibilityValue(
             "\(project.cuts.removed.count) cuts. "
-                + (project.currentPause.map { $0.isKept ? "At a kept pause." : "At a cut pause." } ?? ""))
+                + (project.currentPause.map {
+                    $0.isKept ? "At a kept pause." : $0.removed == nil ? "At a pause too short to cut." : "At a cut pause."
+                } ?? ""))
         .accessibilityHint("Left and right arrows move between pauses. Return keeps or cuts the pause.")
     }
 
@@ -92,7 +94,7 @@ struct WaveformView: View {
     private func pause(at point: CGPoint, in size: CGSize) -> Cuts.Pause? {
         guard !nearLine(point, in: size) else { return nil }
         let time = time(at: point, in: size)
-        return project.cuts.pauses.first { $0.range.contains(time) && (!project.showsCut || $0.isKept) }
+        return project.cuts.pauses.first { $0.range.contains(time) && project.isShown($0) }
     }
 
     private func nearLine(_ point: CGPoint, in size: CGSize) -> Bool {
@@ -157,9 +159,10 @@ private struct WaveformCanvas: View {
             let visible = cuts.pauses.filter { $0.range.upperBound > firstTime && $0.range.lowerBound < lastTime }
             let open = 1 - closed
 
-            for pause in visible where !pause.isKept {
-                let left = x(pause.range.lowerBound)
-                let width = x(pause.range.upperBound) - left
+            for pause in visible {
+                guard let removed = pause.removed else { continue }
+                let left = x(removed.lowerBound)
+                let width = x(removed.upperBound) - left
                 if open > 0 {
                     context.fill(
                         Path(roundedRect: CGRect(x: left, y: 0, width: width, height: size.height), cornerRadius: min(5, width / 2)),
@@ -184,10 +187,11 @@ private struct WaveformCanvas: View {
                 if removed && open == 0 { continue }
                 var from = Double(index) * step
                 var to = from + step
-                // A bar on the edge of a pause must not borrow height from the word beside it.
+                // A bar on the edge of a pause or cut must not borrow height from the sound beside it.
                 if let pause = visible.first(where: { $0.range.contains(middle) }) {
-                    from = max(from, pause.range.lowerBound)
-                    to = min(to, pause.range.upperBound)
+                    let part = removed ? pause.removed ?? pause.range : pause.range
+                    from = max(from, part.lowerBound)
+                    to = min(to, part.upperBound)
                 }
                 let height = max(3, Scale.height(peak: loudness.peak(from: from, to: to)) * size.height)
                 let bar = CGRect(x: x(middle) - 1.5, y: size.height - height, width: 3, height: height)

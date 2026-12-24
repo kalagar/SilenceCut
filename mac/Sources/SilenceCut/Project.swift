@@ -15,6 +15,7 @@ final class Project {
 
     static let levels = -60.0 ... -6.0
     static let lengths = 0.1...3.0
+    static let margins = 0.0...0.5
 
     private(set) var phase = Phase.empty
     private(set) var name = ""
@@ -26,6 +27,8 @@ final class Project {
 
     var level = -30.0 { didSet { if level != oldValue { retune() } } }
     var length = 0.5 { didSet { if length != oldValue { retune() } } }
+    /// Seconds of a pause left at each side of its cut.
+    var margin = 0.1 { didSet { if margin != oldValue { retune() } } }
 
     private(set) var showsCut = false
     private(set) var isPlaying = false
@@ -132,7 +135,8 @@ final class Project {
         cuts = Cuts(
             duration: loudness.duration,
             pauses: loudness.pauses(below: level, lasting: length),
-            kept: kept)
+            kept: kept,
+            margin: margin)
         if !isPlaying { playhead = position }
         buildPreview()
     }
@@ -240,7 +244,7 @@ final class Project {
     }
 
     /// With the gaps closed, a cut pause has nowhere to be seen.
-    private func isShown(_ pause: Cuts.Pause) -> Bool { !showsCut || pause.isKept }
+    func isShown(_ pause: Cuts.Pause) -> Bool { !showsCut || pause.removed == nil }
 
     /// The pause at the playhead, which Return keeps or cuts.
     var currentPause: Cuts.Pause? {

@@ -19,7 +19,7 @@ The app uses Apple's design system throughout: standard window, sidebar, toolbar
 "Combined", in light and dark, from the Stitch project "SilenceCut for Mac: main screen looks". The pictures are references for mood and layout; Apple's real controls and font replace what they show.
 
 - The video is shown whole, with nothing covering it.
-- One glass panel below it holds playback, waveform, overview and the two silence controls.
+- One glass panel below it holds playback, waveform, overview and the three cut controls.
 - The new length (9:05) is the standout number.
 - Waveform bars rise from a baseline. Speech stands above the silence line and pauses stay under it, so the line shows exactly what counts as silence.
 - One accent: green `#0B6E5F`, with a brighter green (`#35B89C`) for the waveform in dark appearance.
@@ -41,14 +41,14 @@ The app uses Apple's design system throughout: standard window, sidebar, toolbar
 │ Exported     │ ▂▅▇▅▂····▃▆▇▆▃···▂▅▇▇▅▂·····▃▅▆▃   close-up      │
 │              │ ─ ─ ─ ─ ─ ─ silence line ─ ─ ─ ─ ─ ─ ─ ─ ─ ─     │
 │              │ ▁▃▅▂▃▅▁▂▅▃▂▅▃▁▂[▃▅▂]▃▅▂▃▁▅▃▂▅▃▂▁   whole video   │
-│              │ Silence below ──●── −30 dB   Longer than ─●─ 0.5 s│
+│              │ Silence below ●  Longer than ●  Breathing room ● │
 └──────────────┴──────────────────────────────────────────────────┘
 ```
 
-In order of importance: the preview and waveform, the time saved, the two silence controls, Export, then the other videos.
+In order of importance: the preview and waveform, the time saved, the three cut controls, Export, then the other videos.
 
 - **Two waveforms.** In a 10-minute video about 900 points wide, a half-second pause is less than one point: too small to see or click. The top strip therefore shows about 30 seconds around the playhead. The lower strip shows the whole video, and dragging its frame moves the close-up. Pinch zooms.
-- **Silence controls sit under the waveform**, because that is what they change.
+- **The cut controls sit under the waveform**, because that is what they change. In a narrow window their titles move above the sliders.
 - **Export settings stay out of the way.** The toolbar menu picks platform and quality. Save folder, codec and bitrates are in that menu's "Export Settings…" popover.
 - **Window:** opens around 1100 × 760, no smaller than 760 × 560. The sidebar can be hidden, and hides itself when space is tight.
 - **Vertical video** is a normal case, not an exception. It fits the preview height on a plain background.
@@ -56,6 +56,7 @@ In order of importance: the preview and waveform, the time saved, the two silenc
 ## Interaction
 
 - **Tune:** drag the silence line up or down on the waveform, or use the slider or number field. Cuts and time saved update during the drag.
+- **Breathing room:** each cut leaves a little of the original sound at both sides, so it doesn't land right on a word. 0.1 seconds a side to start with, adjustable from 0 to 0.5; 0 cuts exactly where the sound crosses the line. It never changes which pauses are found. A pause too short for it is not cut or counted. None is left at the very start or end of the video. The shaded area shows what is really removed; clicking anywhere in the pause still keeps or cuts it.
 - **Keep a pause:** click a cut to keep it, click again to cut it. Undo works.
 - **Kept pauses survive tuning.** If a slider moves, a pause that overlaps one the user kept stays kept.
 - **Preview:** "Cut" plays the result, skipping the cuts, with no export needed. "Original" plays everything.
@@ -86,7 +87,7 @@ Plan for 1 to 20 videos (typically 1 to 3), lengths from 15 seconds to 2 hours, 
 - Videos never leave the Mac.
 - Originals are never changed. Results are saved as `<name>-cut`, and existing files are never replaced.
 - Opens MP4, MOV and M4V only. Needs nothing else installed: no Python, no FFmpeg.
-- Starts at −30 dB and 0.5 seconds, with the same platform bitrates as today.
+- Starts at −30 dB, 0.5 seconds and 0.1 seconds of breathing room, with the same platform bitrates as today.
 - Audio is analyzed once per video, so moving a slider never rescans the file.
 - The current "Encoding speed" setting and the software H.264 option come from FFmpeg. They have no direct match in Apple's tools, so they are dropped.
 
@@ -107,5 +108,5 @@ The prototype has no sidebar or export yet.
 ## Open decisions
 
 - **Oldest macOS supported.** Suggested: macOS 26, the first with Apple's current Liquid Glass look. Going older reaches more people but means maintaining two looks.
-- **Breathing room around cuts.** Today cuts land exactly where the sound drops, which can feel abrupt. Suggested: keep that for now and judge it by ear in the prototype.
+- **Breathing room default.** The control is in the prototype, but 0.1 seconds is a starting guess. It still needs judging by ear with real recordings.
 - **HDR video.** Today it is reduced to standard color. Suggested: decide after the prototype.
