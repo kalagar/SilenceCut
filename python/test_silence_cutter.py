@@ -1,0 +1,48 @@
+"""End-to-end check on generated clips. Needs ffmpeg. Run: npm test"""
+import os
+import subprocess
+import sys
+import tempfile
+
+from silence_cutter import get_video_duration, parse_silence_log
+
+SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "silence_cutter.py")
+
+
+def make_clip(path, volume):
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=d=6:s=320x240:r=30",
+         "-f", "lavfi", "-i", f"aevalsrc='{volume}*sin(2*PI*440*t)':d=6:s=48000",
+         "-pix_fmt", "yuv420p", path],
+        check=True,
+    )
+
+
+def cut(*args):
+    return subprocess.run([sys.executable, SCRIPT, *args], capture_output=True, text=True)
+
+
+assert parse_silence_log(["silence_start: -0.02", "silence_end: 1.5 | x"], 9) == [(0, 1.5)]
+assert parse_silence_log(["silence_start: 7"], 9) == [(7, 9)]
+
+with tempfile.TemporaryDirectory() as folder:
+    clip, silent, out = (os.path.join(folder, n) for n in ("a.mp4", "silent.mp4", "out.mp4"))
+    make_clip(clip, "between(t,1,3)+between(t,4,5)")  # 3 s of sound, 3 s of silence
+    make_clip(silent, "0")
+
+    result = cut("-i", clip, "-o", out)
+    assert result.returncode == 0, result.stderr
+    assert abs(get_video_duration(out) - 3) < 0.3, get_video_duration(out)
+    assert "Creating video: " in result.stdout
+
+    before = os.path.getsize(out)
+    assert cut("-i", clip, "-o", out).returncode != 0  # Won't overwrite without -y
+    assert cut("-i", clip, "-o", clip, "-y").returncode != 0  # Won't replace its input
+    assert "whole video is silent" in cut("-i", silent, "-o", out, "-y").stderr
+    failed = cut("-i", clip, "-o", out, "-y", "-vc", "nonsense")
+    assert failed.returncode != 0 and "FFmpeg failed" in failed.stderr
+    assert os.path.getsize(out) == before  # Failed runs leave the old file alone
+    assert cut("-i", clip, "-o", out, "-y").returncode == 0
+    assert sorted(os.listdir(folder)) == ["a.mp4", "out.mp4", "silent.mp4"]
+
+print("ok")

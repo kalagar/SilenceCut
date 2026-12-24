@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'" />
+    <title>Silence Cutter</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>Silence Cutter</h1>
+    <form id="form">
+      <fieldset id="controls">
+        <button type="button" id="choose">
+          <strong id="file-name">Choose a video</strong>
+          <span id="file-hint">or drop one here</span>
+        </button>
+
+        <label for="level">Treat as silence below</label>
+        <span><input id="level" type="number" value="-30" min="-90" max="-1" step="1" required /> dB</span>
+
+        <label for="duration">Cut silences longer than</label>
+        <span><input id="duration" type="number" value="0.5" min="0.1" max="60" step="0.1" required /> seconds</span>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" id="start" disabled>Cut silence…</button>
+        <button type="button" id="cancel" hidden>Cancel</button>
+        <button type="button" id="show" hidden>Show file</button>
+      </div>
+    </form>
+
+    <progress id="progress" max="100" aria-label="Processing progress" hidden></progress>
+    <p id="status" role="status"></p>
+    <script src="renderer.js"></script>
+  </body>
+</html>

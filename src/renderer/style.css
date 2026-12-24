@@ -1,0 +1,41 @@
+:root {
+  color-scheme: light dark;
+  accent-color: #0b6e5f;
+  font: 14px/1.5 system-ui, sans-serif;
+}
+body { margin: 0; padding: 24px; }
+h1 { margin: 0 0 16px; font-size: 20px; }
+[hidden] { display: none !important; }
+
+fieldset {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px 16px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+input { width: 5em; font: inherit; text-align: right; }
+
+button { padding: 7px 14px; font: inherit; }
+#choose {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 2px;
+  padding: 32px 16px;
+  border: 2px dashed GrayText;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+#choose:hover:enabled, .dragging #choose { border-color: #1a9c87; }
+#start { border: 0; border-radius: 6px; background: #0b6e5f; color: #fff; }
+#start:disabled { opacity: 0.5; }
+button:focus-visible { outline: 2px solid #1a9c87; outline-offset: 2px; }
+
+.actions { display: flex; gap: 8px; margin-top: 20px; }
+progress { width: 100%; margin-top: 20px; }
+#status { margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#status.error { color: light-dark(#b3261e, #ff9a91); }
