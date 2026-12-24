@@ -25,7 +25,7 @@ Private and local: videos stay on the user's computer.
 - Encoding presets cover YouTube, Instagram, TikTok, Facebook, X and LinkedIn; codec, bitrate and other options can also be set by hand.
 - Results are saved as `<name>-cut`, next to each video or in a chosen folder. Existing files are never replaced.
 - Formats other than MP4, MOV, M4V and MKV are saved as MP4.
-- Python 3 and FFmpeg are not bundled and must be installed on the computer.
+- Distribution goal: a ready-to-use download that non-technical creators can just open. Not true yet: Python 3 and FFmpeg are not bundled and must be installed on the computer.
 - Video is converted to 8-bit 4:2:0, so HDR and 4:2:2 detail is not kept.
 - Videos with a variable frame rate may drift out of sync.
 
