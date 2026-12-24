@@ -99,7 +99,7 @@ for (const id of ENCODING_FIELDS) {
   });
 }
 $("videoCodec").addEventListener("change", () => {
-  $("profile").disabled = $("videoCodec").value !== "libx264";
+  $("profile").disabled = $("videoCodec").value === "libx265";
 });
 // A closed <details> would hide the browser's message about an invalid field in it.
 document

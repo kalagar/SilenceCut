@@ -1,5 +1,6 @@
 """End-to-end check on generated clips. Needs ffmpeg. Run: npm test"""
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,8 +19,10 @@ def make_clip(path, volume, *codec):
     )
 
 
-def cut(*args):
-    return subprocess.run([sys.executable, SCRIPT, *args], capture_output=True, text=True)
+def cut(*args, **options):
+    return subprocess.run(
+        [sys.executable, SCRIPT, *args], capture_output=True, text=True, **options
+    )
 
 
 assert parse_silence_log(["silence_start: -0.02", "silence_end: 1.5 | x"], 9) == [(0, 1.5)]
@@ -52,8 +55,28 @@ with tempfile.TemporaryDirectory() as folder:
         assert result.returncode == 0, result.stderr
 
     # Every encoder setting the app offers must work. Keep in step with src/settings.js.
-    for extra in (["-vc", "libx265"], ["-vpr", "main"], ["-vpr", "baseline"], ["-asr", "44100"]):
+    for extra in (["-vc", "libx264"], ["-vc", "libx265"], ["-vpr", "main"], ["-vpr", "baseline"], ["-asr", "44100"]):
         result = cut("-i", clip, "-o", out, "-y", *extra)
         assert result.returncode == 0, (extra, result.stderr)
+
+    # With the hardware encoder broken, macOS must fall back to libx264.
+    if sys.platform == "darwin":
+        bin_folder = os.path.join(folder, "bin")
+        os.mkdir(bin_folder)
+        fake, tried = os.path.join(bin_folder, "ffmpeg"), os.path.join(folder, "tried")
+        with open(fake, "w") as script:
+            script.write(
+                '#!/bin/sh\ncase "$*" in\n'
+                f'*h264_videotoolbox*) echo hardware >> "{tried}"; exit 1;;\n'
+                f'*libx264*) echo software >> "{tried}";;\nesac\n'
+                f'exec "{shutil.which("ffmpeg")}" "$@"\n'
+            )
+        os.chmod(fake, 0o755)
+        env = {**os.environ, "PATH": bin_folder + os.pathsep + os.environ["PATH"]}
+        result = cut("-i", clip, "-o", out, "-y", env=env)
+        assert result.returncode == 0, result.stderr
+        with open(tried) as log:
+            assert log.read().split() == ["hardware", "software"]
+        assert abs(get_video_duration(out) - 3) < 0.3
 
 print("ok")

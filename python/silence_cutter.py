@@ -99,6 +99,15 @@ def get_video_duration(input_file):
         raise CutterError("Could not read the video's duration.") from None
 
 
+def encoders_for(video_codec):
+    """Encoders to try in order. "h264" uses the Mac's hardware encoder when it can."""
+    if video_codec != "h264":
+        return [video_codec]
+    if sys.platform == "darwin":
+        return ["h264_videotoolbox", "libx264"]
+    return ["libx264"]
+
+
 def generate_ffmpeg_args(
     input_file,
     output_file,
@@ -141,6 +150,8 @@ def generate_ffmpeg_args(
         codec_args = ["-tag:v", "hvc1"] if output_file.lower().endswith((".mp4", ".mov", ".m4v")) else []
     else:
         codec_args = ["-profile:v", video_profile]
+    if video_codec != "h264_videotoolbox":  # It has no speed presets
+        codec_args += ["-preset", video_preset]
 
     ffmpeg_args = [
         "-y",
@@ -156,8 +167,6 @@ def generate_ffmpeg_args(
         video_codec,
         "-b:v",
         video_bitrate,
-        "-preset",
-        video_preset,
         "-pix_fmt",
         "yuv420p",  # 4:2:2 and 4:4:4 sources (ProRes) fail or won't play widely otherwise
         *codec_args,
@@ -180,8 +189,9 @@ def main():
     parser.add_argument(
         "-vc",
         "--video_codec",
-        default="libx264",
-        help="The video codec (default: libx264).",
+        default="h264",
+        help="The video codec (default: h264, which is hardware encoding on macOS "
+        "with libx264 as fallback, and libx264 elsewhere).",
     )
     parser.add_argument(
         "-vb", "--video_bitrate", default="8M", help="The video bitrate (default: 8M)."
@@ -262,22 +272,30 @@ def main():
     # Encode next to the output, so a failed run never damages an existing file.
     root, extension = os.path.splitext(output_file)
     partial_file = f"{root}.partial-{os.getpid()}{extension}"
-    ffmpeg_args = generate_ffmpeg_args(
-        input_file,
-        partial_file,
-        silence_intervals,
-        video_duration,
-        video_codec,
-        video_bitrate,
-        video_preset,
-        video_profile,
-        audio_codec,
-        audio_bitrate,
-        audio_sample_rate,
-    )
     removed = sum(end - start for start, end in silence_intervals)
     try:
-        run_ffmpeg(ffmpeg_args, max(video_duration - removed, 0.1), "Creating video")
+        encoders = encoders_for(video_codec)
+        for encoder in encoders:
+            ffmpeg_args = generate_ffmpeg_args(
+                input_file,
+                partial_file,
+                silence_intervals,
+                video_duration,
+                encoder,
+                video_bitrate,
+                video_preset,
+                video_profile,
+                audio_codec,
+                audio_bitrate,
+                audio_sample_rate,
+            )
+            try:
+                run_ffmpeg(ffmpeg_args, max(video_duration - removed, 0.1), "Creating video")
+                break
+            except CutterError:
+                if encoder == encoders[-1]:
+                    raise
+                print(f"{encoder} failed, trying the next encoder.", flush=True)
         os.replace(partial_file, output_file)
     finally:
         if os.path.exists(partial_file):

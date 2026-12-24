@@ -11,7 +11,7 @@ const between = (min, max) => (value) => Number.isFinite(value) && value >= min 
 const FIELDS = {
   level: ["silence level", "-sl", (v) => Number.isInteger(v) && between(-90, -1)(v), (v) => `${-v}`],
   duration: ["silence length", "-sd", between(0.1, 60), String],
-  videoCodec: ["video codec", "-vc", oneOf("libx264", "libx265"), String],
+  videoCodec: ["video codec", "-vc", oneOf("h264", "libx264", "libx265"), String],
   videoBitrate: ["video bitrate", "-vb", between(0.1, 200), (v) => `${Math.round(v * 1000)}k`],
   encoderPreset: ["encoding speed", "-vp", oneOf(...ENCODER_PRESETS), String],
   profile: ["H.264 profile", "-vpr", oneOf("baseline", "main", "high"), String],
