@@ -20,6 +20,18 @@ struct SilenceCutApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("Open Video…") { isChoosing = true }.keyboardShortcut("o")
             }
+            CommandGroup(replacing: .saveItem) {
+                Button("Export") { project.startExport() }.keyboardShortcut("e").disabled(!project.canExport)
+            }
+            CommandGroup(before: .toolbar) {
+                Group {
+                    Button("Zoom In") { project.zoomIn() }.keyboardShortcut("+")
+                    Button("Zoom Out") { project.zoomOut() }.keyboardShortcut("-")
+                    Button("Show Whole Video") { project.zoomToFit() }.keyboardShortcut("0")
+                }
+                .disabled(project.phase != .ready)
+                Divider()
+            }
             // For comparing the two looks; the finished app should just follow the system.
             CommandGroup(before: .toolbar) {
                 Menu("Appearance") {
@@ -61,9 +73,18 @@ struct ContentView: View {
         .navigationTitle(project.name.isEmpty ? "SilenceCut" : project.name)
         .toolbar {
             if project.phase == .ready {
-                Button("Open Video…", systemImage: "folder") { isChoosing = true }
-                    .help("Open another video")
+                ToolbarItem {
+                    Button("Open Video…", systemImage: "folder") { isChoosing = true }
+                        .help("Open another video")
+                }
             }
+            exportItems
+        }
+        .alert("The video couldn’t be exported", isPresented: exportFailed) {
+            Button("Try Again") { project.startExport() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            if case .failed(let message) = project.export { Text(message) }
         }
         .dropDestination(for: URL.self) { urls, _ in
             guard let url = urls.first else { return false }
@@ -96,6 +117,45 @@ struct ContentView: View {
         guard project.phase == .ready else { return .ignored }
         action()
         return .handled
+    }
+
+    // MARK: Export
+
+    private var exportFailed: Binding<Bool> {
+        Binding(
+            get: { if case .failed = project.export { true } else { false } },
+            set: { if !$0, case .failed = project.export { project.dismissExport() } })
+    }
+
+    @ToolbarContentBuilder private var exportItems: some ToolbarContent {
+        if case .running(let progress) = project.export {
+            ToolbarItem(placement: .primaryAction) {
+                HStack(spacing: 10) {
+                    ProgressView(value: progress).frame(width: 90).accessibilityLabel("Exporting")
+                    Text(progress, format: .percent.precision(.fractionLength(0))).monospacedDigit()
+                }
+                .fixedSize().padding(.horizontal, 10)
+            }
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+            ToolbarItem(placement: .primaryAction) {
+                Button("Cancel") { project.cancelExport() }.help("Stop exporting")
+            }
+        } else {
+            if case .done(let url) = project.export {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                        .help("Saved as \(url.lastPathComponent)")
+                }
+                ToolbarSpacer(.fixed, placement: .primaryAction)
+            }
+            if project.phase == .ready {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { project.startExport() } label: { Text("Export").foregroundStyle(Color.onGold) }
+                        .buttonStyle(.glassProminent).tint(.gold).disabled(!project.canExport)
+                        .help("Save the cut video next to the original")
+                }
+            }
+        }
     }
 
     // MARK: Before a video is ready
@@ -146,7 +206,16 @@ struct ContentView: View {
         VStack(spacing: 14) {
             transport
             WaveformView(project: project).frame(minHeight: 110, idealHeight: 180, maxHeight: 180)
-            OverviewView(project: project).frame(height: 30)
+            HStack(spacing: 8) {
+                OverviewView(project: project).frame(height: 30)
+                Group {
+                    Button("Zoom Out", systemImage: "minus.magnifyingglass") { project.zoomOut() }.help("Zoom out (⌘−)")
+                    Button("Zoom In", systemImage: "plus.magnifyingglass") { project.zoomIn() }.help("Zoom in (⌘+)")
+                    Button("Show Whole Video", systemImage: "arrow.left.and.right") { project.zoomToFit() }
+                        .help("Show the whole video (⌘0)")
+                }
+                .labelStyle(.iconOnly).buttonStyle(.borderless).imageScale(.large)
+            }
             tuning
         }
         .padding(18)
@@ -166,8 +235,8 @@ struct ContentView: View {
             .contentTransition(.symbolEffect(.replace))
 
             TimelineView(.animation(minimumInterval: 0.1, paused: !project.isPlaying)) { _ in
-                let now = project.showsCut ? project.cuts.position(of: project.now) : project.now
-                let length = project.showsCut ? project.cuts.newDuration : project.cuts.duration
+                let now = project.showsCut ? project.cuts.position(of: project.now) / project.speed : project.now
+                let length = project.showsCut ? newLength : project.cuts.duration
                 Text("\(clock(now)) / \(clock(length))").monospacedDigit().foregroundStyle(Color.supporting)
             }
 
@@ -178,22 +247,30 @@ struct ContentView: View {
             .pickerStyle(.segmented).labelsHidden().fixedSize()
             .disabled(project.isAllSilent)
 
+            Picker("Speed", selection: Binding(get: { project.speed }, set: { project.speed = $0 })) {
+                ForEach(Project.speeds, id: \.self) { Text("\($0.formatted())×").tag($0) }
+            }
+            .labelsHidden().fixedSize().help("Speed of the preview and the exported video")
+
             Spacer()
             result
         }
     }
 
+    /// How long the exported video will be.
+    private var newLength: Double { project.cuts.newDuration / project.speed }
+
     @ViewBuilder private var result: some View {
         if project.isAllSilent {
             Text("The whole video is below the silence line.").foregroundStyle(Color.supporting)
-        } else if project.cuts.pauses.isEmpty {
+        } else if project.cuts.pauses.isEmpty && project.speed == 1 {
             Text("No pauses at these settings.").foregroundStyle(Color.supporting)
         } else {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(clock(project.cuts.newDuration))
+                Text(clock(newLength))
                     .font(.system(size: 40, weight: .light)).monospacedDigit()
                     .contentTransition(.numericText())
-                    .animation(.snappy(duration: 0.2), value: clock(project.cuts.newDuration))
+                    .animation(.snappy(duration: 0.2), value: clock(newLength))
                 VStack(alignment: .leading, spacing: 1) {
                     Text("from \(clock(project.cuts.duration))")
                     Text("\(clock(project.cuts.removedTime)) removed · \(project.cuts.removed.count) cuts")

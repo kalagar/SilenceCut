@@ -13,6 +13,14 @@ final class Project {
         case failed(String)
     }
 
+    enum Export: Equatable {
+        case none
+        case running(Double)
+        case done(URL)
+        case failed(String)
+    }
+
+    static let speeds = [1, 1.1, 1.25, 1.5, 1.75, 2]
     static let levels = -60.0 ... -6.0
     static let lengths = 0.1...3.0
     static let margins = 0.0...0.5
@@ -29,6 +37,15 @@ final class Project {
     var length = 0.5 { didSet { if length != oldValue { retune() } } }
     /// Seconds of a pause left at each side of its cut.
     var margin = 0.1 { didSet { if margin != oldValue { retune() } } }
+
+    /// How fast both previews play, and how fast the exported video is.
+    var speed = 1.0 {
+        didSet {
+            for player in [originalPlayer, cutPlayer] { player.defaultRate = Float(speed) }
+            if isPlaying { player.rate = Float(speed) }
+        }
+    }
+    private(set) var export = Export.none
 
     private(set) var showsCut = false
     private(set) var isPlaying = false
@@ -47,6 +64,7 @@ final class Project {
     private var previewCuts: Cuts?
     private var openTask: Task<Void, Never>?
     private var previewTask: Task<Void, Never>?
+    private var exportTask: Task<Void, Never>?
     private var seeks = 0
 
     init() {
@@ -95,6 +113,8 @@ final class Project {
         playhead = 0
         viewStart = 0
         phase = .reading(0)
+        // A running export carries on; a finished one belongs to the previous video.
+        if case .running = export {} else { export = .none }
 
         openTask = Task {
             do {
@@ -182,6 +202,36 @@ final class Project {
             }
         }
     }
+
+    // MARK: Export
+
+    var canExport: Bool {
+        if case .running = export { return false }
+        return phase == .ready && !isAllSilent
+    }
+
+    /// Uses the settings of this moment; later changes don't affect a running export.
+    func startExport() {
+        guard canExport, let source = asset?.url else { return }
+        let (cuts, speed) = (cuts, speed)
+        export = .running(0)
+        exportTask = Task {
+            do {
+                let result = try await cuts.export(source, speed: speed) { progress in
+                    Task { @MainActor in
+                        if case .running = self.export { self.export = .running(progress) }
+                    }
+                }
+                export = .done(result)
+            } catch {
+                export = Task.isCancelled ? .none : .failed(error.localizedDescription)
+            }
+        }
+    }
+
+    func cancelExport() { exportTask?.cancel() }
+
+    func dismissExport() { export = .none }
 
     // MARK: Playback
 
@@ -288,7 +338,11 @@ final class Project {
         let playhead = cuts.position(of: now, closed: closed)
         let anchor = (start...(start + viewSpan)).contains(playhead) ? playhead : start + viewSpan / 2
         let fraction = (anchor - start) / viewSpan
-        viewSpan = min(max(4, span), max(4, min(300, cuts.duration)))
+        viewSpan = min(max(4, span), max(4, cuts.duration))
         scroll(toPosition: anchor - fraction * viewSpan)
     }
+
+    func zoomIn() { zoom(to: viewSpan / 1.5) }
+    func zoomOut() { zoom(to: viewSpan * 1.5) }
+    func zoomToFit() { zoom(to: showsCut ? cuts.newDuration : cuts.duration) }
 }

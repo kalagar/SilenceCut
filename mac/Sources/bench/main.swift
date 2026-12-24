@@ -1,5 +1,5 @@
 // Answers the plan's "Test first" questions for one video, without the app's window.
-// usage: bench pauses|speed|play VIDEO [seconds]
+// usage: bench pauses|speed|play|export VIDEO [seconds, or the speed to export at]
 import AVFoundation
 import SilenceCore
 
@@ -10,7 +10,7 @@ func milliseconds(_ work: () -> Void) -> Double {
 }
 
 let arguments = CommandLine.arguments
-guard arguments.count > 2 else { fatalError("usage: bench pauses|speed|play VIDEO [seconds]") }
+guard arguments.count > 2 else { fatalError("usage: bench pauses|speed|play|export VIDEO [seconds|speed]") }
 let asset = AVURLAsset(url: URL(fileURLWithPath: arguments[2]))
 let started = ContinuousClock.now
 let loudness = try await Loudness.read(asset)
@@ -67,6 +67,11 @@ case "play":
     gaps.sort()
     print("played \(played) s in \(seconds) s across \(passed) cuts, \(frames) frames")
     print("time between frames: median \(gaps[gaps.count / 2]) ms, 99% \(gaps[gaps.count * 99 / 100]) ms, longest \(gaps.last!) ms")
+
+case "export":
+    let speed = arguments.count > 3 ? Double(arguments[3])! : 1
+    let result = try await cuts.export(asset.url, speed: speed)
+    print("expected \(cuts.newDuration / speed) s: \(result.path)")
 
 default: fatalError("unknown mode \(arguments[1])")
 }

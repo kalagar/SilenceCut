@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import SilenceCore
@@ -79,4 +80,14 @@ private let cuts = Cuts(duration: 10, pauses: [2..<3, 5..<7])
     let silent = Cuts(duration: 5, pauses: [0..<5])
     #expect(silent.segments.isEmpty && silent.newDuration == 0)
     #expect(Cuts(duration: 5, pauses: []).segments == [0..<5])
+}
+
+@Test func exportNamesNeverCollide() {
+    let source = URL(fileURLWithPath: "/videos/talk.one.mov")
+    var taken: Set<String> = []
+    for expected in ["talk.one-cut.mp4", "talk.one-cut 2.mp4", "talk.one-cut 3.mp4"] {
+        let name = Cuts.freeName(for: source) { taken.contains($0.lastPathComponent) }.lastPathComponent
+        #expect(name == expected)
+        taken.insert(name)
+    }
 }

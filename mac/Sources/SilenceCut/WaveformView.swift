@@ -54,7 +54,7 @@ struct WaveformView: View {
             let size = geometry.size
             TimelineView(.animation(paused: !project.isPlaying)) { _ in
                 WaveformCanvas(
-                    closed: project.showsCut ? 1 : 0, project: project,
+                    closed: project.showsCut ? 1 : 0, project: project, now: project.now,
                     hovered: hover.flatMap { pause(at: $0, in: size) }?.id,
                     lineIsActive: drag == .line || hover.map { nearLine($0, in: size) } == true)
             }
@@ -144,6 +144,8 @@ private struct WaveformCanvas: View {
     /// 0 shows every gap; 1 has closed them all. Switching to Cut animates between the two.
     var closed: Double
     @AnimatableIgnored let project: Project
+    /// Passed in because a change of input is what makes SwiftUI redraw during playback.
+    @AnimatableIgnored let now: Double
     @AnimatableIgnored let hovered: Double?
     @AnimatableIgnored let lineIsActive: Bool
 
@@ -153,7 +155,6 @@ private struct WaveformCanvas: View {
         let loudness = project.loudness
         let start = project.windowStart(closed: closed)
         let span = project.viewSpan
-        let now = project.now
         let level = project.level
 
         Canvas { context, size in
@@ -260,7 +261,7 @@ struct OverviewView: View {
     var body: some View {
         GeometryReader { geometry in
             TimelineView(.animation(paused: !project.isPlaying)) { _ in
-                OverviewCanvas(closed: project.showsCut ? 1 : 0, project: project)
+                OverviewCanvas(closed: project.showsCut ? 1 : 0, project: project, now: project.now)
             }
             .animation(reduceMotion ? nil : .smooth(duration: 0.55), value: project.showsCut)
             .contentShape(.rect)
@@ -290,13 +291,14 @@ struct OverviewView: View {
 private struct OverviewCanvas: View {
     var closed: Double
     @AnimatableIgnored let project: Project
+    /// Passed in because a change of input is what makes SwiftUI redraw during playback.
+    @AnimatableIgnored let now: Double
 
     var body: some View {
         let cuts = project.cuts
         let loudness = project.loudness
         let start = project.windowStart(closed: closed)
         let span = project.viewSpan
-        let now = project.now
 
         Canvas { context, size in
             guard let loudness, cuts.duration > 0 else { return }

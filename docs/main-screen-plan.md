@@ -47,7 +47,7 @@ The app uses Apple's design system throughout: standard window, sidebar, toolbar
 
 In order of importance: the preview and waveform, the time saved, the three cut controls, Export, then the other videos.
 
-- **Two waveforms.** In a 10-minute video about 900 points wide, a half-second pause is less than one point: too small to see or click. The top strip therefore shows about 30 seconds around the playhead. The lower strip shows the whole video, and dragging its frame moves the close-up. Pinch zooms.
+- **Two waveforms.** In a 10-minute video about 900 points wide, a half-second pause is less than one point: too small to see or click. The top strip therefore shows about 30 seconds around the playhead. The lower strip shows the whole video, and dragging its frame moves the close-up. Pinch, the buttons beside the lower strip, or ⌘+ and ⌘− zoom; ⌘0 shows the whole video.
 - **The cut controls sit under the waveform**, because that is what they change. In a narrow window their titles move above the sliders.
 - **Export settings stay out of the way.** The toolbar menu picks platform and quality. Save folder, codec and bitrates are in that menu's "Export Settings…" popover.
 - **Window:** opens around 1100 × 760, no smaller than 760 × 560. The sidebar can be hidden, and hides itself when space is tight.
@@ -60,6 +60,7 @@ In order of importance: the preview and waveform, the time saved, the three cut 
 - **Keep a pause:** click a cut to keep it, click again to cut it. Undo works.
 - **Kept pauses survive tuning.** If a slider moves, a pause that overlaps one the user kept stays kept.
 - **Preview:** "Cut" plays the result, skipping the cuts, with no export needed. "Original" plays everything.
+- **Speed:** 1× to 2×, for both previews and the exported video. Voices keep their pitch, and the new length counts it.
 - **Focal moment:** switching to "Cut" closes the gaps and the speech slides together, so the time saved is visible. With Reduce Motion on, it crossfades.
 - **Keyboard:** Space plays, ←/→ jump between pauses, Return keeps or cuts the selected one, ⌘O adds videos, ⌘E exports.
 - **Several videos:** each keeps its own silence settings and kept pauses; a new one starts with the last settings used. "Export All" is in the File menu and beside Export. Exports run one at a time while the user carries on checking others.
@@ -103,7 +104,7 @@ Run it with `mac/run.sh`, or `mac/run.sh some-video.mov`. Measured on an M1 Pro 
 2. **Long videos stay quick.** A 2-hour video with 2,314 pauses is read in about 5 seconds; each slider step takes under 10 ms.
 3. **Detection matches the current app.** The same 60 pauses, with edges within 0.001 seconds. The one difference: picture that runs on after the sound ends is now cut too.
 
-The prototype has no sidebar or export yet.
+The prototype has no sidebar yet. Export saves an MP4 at Apple's highest H.264 quality; the platform and quality menu is still to come.
 
 ## Open decisions
 
