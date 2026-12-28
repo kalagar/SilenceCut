@@ -1,6 +1,6 @@
 # SilenceCut for Mac: main screen plan
 
-Status: approved 2026-12-24. A Swift prototype of the riskiest parts is in `mac/`. The Electron app stays as it is.
+Status: approved 2026-12-24. A Swift prototype of the riskiest parts is in `mac/`. The Electron app it replaces has been removed.
 
 ## Job
 
@@ -88,9 +88,22 @@ Plan for 1 to 20 videos (typically 1 to 3), lengths from 15 seconds to 2 hours, 
 - Videos never leave the Mac.
 - Originals are never changed. Results are saved as `<name>-cut`, and existing files are never replaced.
 - Opens MP4, MOV and M4V only. Needs nothing else installed: no Python, no FFmpeg.
-- Starts at −30 dB, 0.5 seconds and 0.1 seconds of breathing room, with the same platform bitrates as today.
+- Starts at −30 dB, 0.5 seconds and 0.1 seconds of breathing room, with the platform bitrates listed below.
 - Audio is analyzed once per video, so moving a slider never rescans the file.
-- The current "Encoding speed" setting and the software H.264 option come from FFmpeg. They have no direct match in Apple's tools, so they are dropped.
+- The old app's "Encoding speed" setting and the software H.264 option come from FFmpeg. They have no direct match in Apple's tools, so they are dropped.
+
+## Platform bitrates
+
+Carried over from the Electron app. Each cell is video Mbps / audio kbps / sample rate in kHz.
+
+| Platform | Low | Medium | High | Ultra |
+|---|---|---|---|---|
+| YouTube | 2 / 128 / 44.1 | 8 / 192 / 48 | 16 / 256 / 48 | 35 / 320 / 48 |
+| Instagram | 1 / 128 / 44.1 | 3 / 128 / 44.1 | 5 / 192 / 48 | 8 / 256 / 48 |
+| TikTok | 1.5 / 128 / 44.1 | 3 / 128 / 48 | 5 / 192 / 48 | 8 / 256 / 48 |
+| Facebook | 1 / 128 / 44.1 | 2 / 128 / 48 | 4 / 192 / 48 | 8 / 256 / 48 |
+| X | 1 / 128 / 44.1 | 2 / 128 / 48 | 4 / 192 / 48 | 6 / 256 / 48 |
+| LinkedIn | 1.5 / 128 / 44.1 | 3 / 192 / 48 | 6 / 256 / 48 | 12 / 320 / 48 |
 
 ## Not in this version
 
@@ -102,7 +115,7 @@ Run it with `mac/run.sh`, or `mac/run.sh some-video.mov`. Measured on an M1 Pro 
 
 1. **"Cut" preview is smooth.** 1080p and 4K played at a steady 30 frames a second across cuts, including one every 0.8 seconds. The longest single wait between frames was about 0.12 seconds.
 2. **Long videos stay quick.** A 2-hour video with 2,314 pauses is read in about 5 seconds; each slider step takes under 10 ms.
-3. **Detection matches the current app.** The same 60 pauses, with edges within 0.001 seconds. The one difference: picture that runs on after the sound ends is now cut too.
+3. **Detection matches the old Electron app.** The same 60 pauses, with edges within 0.001 seconds. The one difference: picture that runs on after the sound ends is now cut too.
 
 The prototype has no sidebar yet. Export saves an MP4 at Apple's highest H.264 quality; the platform and quality menu is still to come.
 

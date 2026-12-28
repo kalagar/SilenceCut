@@ -1,74 +1,55 @@
+<img src="assets/icon.png" alt="" width="96">
+
 # SilenceCut
 
-A desktop app that removes the silent parts from videos. Videos stay on your computer.
+A Mac app that removes the silent parts from videos. Videos stay on your computer.
 
-* Add one video or a whole queue, by file picker or drag and drop.
-* Choose how quiet and how long a pause must be before it is cut.
-* Use encoding presets for YouTube, Instagram, TikTok, Facebook, X and LinkedIn, or set
-  the codec, bitrate and other options yourself.
-
-The same cutter also works from the command line.
-
-## Prerequisites
-
-* [Python 3](https://www.python.org/downloads/)
-* [FFmpeg](https://ffmpeg.org/download.html), with `ffmpeg` and `ffprobe` on your `PATH`
-* [Node.js](https://nodejs.org/), to run or build the app from source
-
-On macOS: `brew install python3 ffmpeg node`
-
-On Ubuntu/Debian: `sudo apt install python3 ffmpeg nodejs npm`
-
-On Windows, add FFmpeg to your `PATH` with this
-[guide](https://www.wikihow.com/Install-FFmpeg-on-Windows).
+* See the pauses on a waveform, and change what counts as one.
+* Hear the result before you export.
 
 ## Run the app
 
-```bash
-npm install
-npm start
-```
-
-`npm run make` builds an installable package in `out/`. Python and FFmpeg are not bundled,
-so they must be installed on any computer that runs it.
-
-Results are saved as `<name>-cut`, next to each video or in a folder you choose. Existing
-files are never replaced. Formats other than MP4, MOV, M4V and MKV are saved as MP4.
-
-## Command line
+Needs macOS 26. Building it needs Xcode with Swift 6.2 or later.
 
 ```bash
-python3 python/silence_cutter.py -i input.mp4 -o output.mp4
+./mac/run.sh              # build and open
+./mac/run.sh talk.mov     # the same, with a video open
 ```
 
-| Option | Meaning | Default |
-| --- | --- | --- |
-| `-i`, `--input` | Input video (required) | |
-| `-o`, `--output` | Output video (required) | |
-| `-y`, `--overwrite` | Replace the output file if it exists | off |
-| `-sl`, `--silence_level` | Sound below minus this many dB is silence | `30` |
-| `-sd`, `--silence_duration` | Shortest silence to cut, in seconds | `0.5` |
-| `-vc`, `--video_codec` | Video codec. `h264` uses the Mac's hardware encoder and falls back to `libx264`; elsewhere it is `libx264` | `h264` |
-| `-vb`, `--video_bitrate` | Video bitrate | `8M` |
-| `-vp`, `--video_preset` | Encoding speed (ignored by the Mac's hardware encoder) | `medium` |
-| `-vpr`, `--video_profile` | H.264 profile (ignored for `libx265`) | `high` |
-| `-ac`, `--audio_codec` | Audio codec | `aac` |
-| `-ab`, `--audio_bitrate` | Audio bitrate | `128k` |
-| `-asr`, `--audio_sample_rate` | Audio sample rate | `48000` |
+To install it, run this after `run.sh`:
 
-If speech gets cut, raise `--silence_level` (in the app, use a lower number such as -40 dB).
-If pauses are left in, do the opposite.
+```bash
+cp -R mac/.build/SilenceCut.app /Applications/
+```
 
-## Known limits
+## Use the app
 
-* Video is converted to 8-bit 4:2:0, so HDR and 4:2:2 detail is not kept.
-* Videos with a variable frame rate, such as some phone and screen recordings, may drift
-  out of sync.
+1. Drop an MP4, MOV or M4V video on the window, or press ⌘O.
+2. Adjust the cuts:
+   * **Silence below**: how quiet a pause must be. If speech gets cut, lower it, for example to -40 dB.
+   * **Longer than**: the shortest pause to cut.
+   * **Breathing room**: how much of the pause to leave at each side of a cut.
+3. Click a pause on the waveform to keep it. Click it again to cut it.
+4. Switch between **Original** and **Cut** to compare. Pick a speed from 1× to 2× if you want;
+   it applies to the export too.
+5. Press ⌘E to export.
+
+The result is saved as `<name>-cut.mp4` next to the video. Existing files are never replaced.
+
+| Key | Action |
+| --- | --- |
+| Space | Play or pause |
+| ← / → | Previous or next pause |
+| Return | Keep or cut the pause at the playhead |
+| ⌘+ / ⌘− / ⌘0 | Zoom in, zoom out, show the whole video |
+
+The app opens one video at a time. Exports are H.264 at Apple's highest quality, with no other
+formats or bitrates to choose from yet.
 
 ## Tests
 
 ```bash
-npm test
+swift test --package-path mac
 ```
 
 ## License
