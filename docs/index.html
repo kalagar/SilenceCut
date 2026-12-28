@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SilenceCut: cut the pauses out of your videos</title>
+<meta name="description" content="A free Mac app that finds the silent parts of a talking video and cuts them out. Your videos stay on your Mac.">
+<meta property="og:title" content="SilenceCut">
+<meta property="og:description" content="Cut the pauses. Keep the words. A free Mac app for talking videos.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kalagar.github.io/SilenceCut/">
+<meta property="og:image" content="https://kalagar.github.io/SilenceCut/images/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f8ce5c">
+<link rel="icon" href="images/icon.png">
+<link rel="preload" href="fonts/gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="hero">
+  <header>
+    <a class="brand" href="./" aria-label="SilenceCut home">
+      <svg viewBox="0 0 112 92" aria-hidden="true"><defs><mask id="slash"><path fill="#fff" d="M0 0h112v92H0z"/><path stroke="#000" stroke-width="3.6" d="M18 60 94 32"/></mask></defs><g mask="url(#slash)"><rect y="28" width="18" height="36" rx="9"/><rect x="23.5" y="16" width="18" height="60" rx="9"/><rect x="47" width="18" height="92" rx="9"/><rect x="70.5" y="16" width="18" height="60" rx="9"/><rect x="94" y="28" width="18" height="36" rx="9"/></g></svg>
+      SilenceCut</a>
+    <nav aria-label="Main"><a href="#how">How it works</a><a href="#export">Export</a><a href="https://github.com/kalagar/SilenceCut">GitHub</a></nav>
+  </header>
+  <main id="main">
+    <div class="pitch">
+      <h1>Cut the pauses. Keep the words.</h1>
+      <div>
+        <p>SilenceCut is a free Mac app that finds the silent parts of your talking video and cuts them out.</p>
+        <p class="actions"><a class="button" href="#install">Get SilenceCut</a><a href="https://github.com/kalagar/SilenceCut">See the code</a></p>
+      </div>
+    </div>
+  </main>
+  <section class="demo" aria-label="Try it: a sample recording">
+    <div class="bar">
+      <div class="switch" role="group" aria-label="Preview">
+        <button type="button" data-cut="0" aria-pressed="true">Original</button><button type="button" data-cut="1" aria-pressed="false">Cut</button>
+      </div>
+      <label class="level">Silence below <input type="range" min="-50" max="-6" step="1" value="-30"><output>-30 dB</output></label>
+      <p class="time" aria-live="polite"><strong></strong><span></span></p>
+    </div>
+    <div class="track"><canvas aria-hidden="true"></canvas><div class="layer"></div></div>
+    <p class="hint">Sample recording. In Original, click a gray pause to keep it.</p>
+  </section>
+</div>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>You see every pause before it goes.</h2>
+    <p class="lead">Drop in a video and SilenceCut draws its sound. Speech stands tall, pauses lie flat and gray. Play the cut version straight away, and export only when it sounds right.</p>
+  </div>
+  <img class="window" src="images/app-dark.webp" width="2360" height="1600" alt="The SilenceCut window: a coffee lesson above its waveform, with 20 pauses marked for cutting. The video goes from 55 to 33 seconds.">
+  <dl class="wrap controls">
+    <div><dt>Silence below</dt><dd>How quiet a pause has to be. Drag the line on the waveform until it sits under your voice.</dd></div>
+    <div><dt>Longer than</dt><dd>The shortest pause worth cutting. Quick breaths can stay.</dd></div>
+    <div><dt>Breathing room</dt><dd>A little of each pause is left at both sides, so cuts don’t land right on a word.</dd></div>
+    <div><dt>Click to keep</dt><dd>Some pauses are there on purpose. Click one and it stays, even if you change the settings later.</dd></div>
+  </dl>
+</section>
+
+<section class="export" id="export">
+  <div class="wrap split">
+    <div>
+      <h2>Ready for wherever you post.</h2>
+      <p class="lead">Pick YouTube, Instagram, TikTok, Facebook, X or LinkedIn and a quality level. Or set your own bitrate.</p>
+      <ul>
+        <li>H.264 or HEVC, saved as MP4</li>
+        <li>1× to 2× speed, with voices at their natural pitch</li>
+        <li>An estimated file size before you start</li>
+      </ul>
+    </div>
+    <img src="images/export-panel.webp" width="1246" height="570" loading="lazy" alt="The export settings: YouTube, high quality, H.264, saved in the same folder as the video, about 66 MB.">
+  </div>
+</section>
+
+<section class="local">
+  <div class="wrap split">
+    <h2>Your videos never leave your Mac.</h2>
+    <div>
+      <p class="lead">There is no upload and no account. SilenceCut reads the file where it is and saves a new one named <code>talk-cut.mp4</code>.</p>
+      <p class="lead">Your original is never changed, and no existing file is ever replaced.</p>
+    </div>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <div class="wrap split">
+    <div>
+      <h2>Get SilenceCut</h2>
+      <p class="lead">There’s no ready-made download yet, so you build it once on your Mac. You need macOS 26 and Xcode with Swift 6.2 or later.</p>
+    </div>
+    <div>
+      <div class="code"><pre tabindex="0" aria-label="Install commands"><code>git clone https://github.com/kalagar/SilenceCut.git
+cd SilenceCut
+./mac/run.sh
+cp -R mac/.build/SilenceCut.app /Applications/</code></pre><button type="button" class="copy">Copy</button></div>
+      <p>The last line adds SilenceCut to your Applications folder.</p>
+      <p>It opens MP4, MOV and M4V, one video at a time.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap"><p>SilenceCut is free and MIT licensed.</p><p><a href="https://github.com/kalagar/SilenceCut">Source on GitHub</a><a href="https://github.com/kalagar/SilenceCut/issues">Report a problem</a></p></footer>
+<script src="demo.js"></script>
+</body>
+</html>

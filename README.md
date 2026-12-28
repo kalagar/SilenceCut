@@ -4,6 +4,13 @@
 
 A Mac app that removes the silent parts from videos. Videos stay on your computer.
 
+**[See it in action](https://kalagar.github.io/SilenceCut/)**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/app-dark.webp">
+  <img src="docs/images/app-light.webp" alt="The SilenceCut window: a video above its waveform, with the pauses to cut marked in gray">
+</picture>
+
 * See the pauses on a waveform, and change what counts as one.
 * Hear the result before you export.
 
@@ -37,6 +44,12 @@ cp -R mac/.build/SilenceCut.app /Applications/
      in four quality levels, or your own bitrate.
    * **Format**: H.264 plays everywhere. HEVC looks better at the same size.
    * **Save to**: next to the video, or a folder you choose.
+
+   <picture>
+     <source media="(prefers-color-scheme: dark)" srcset="docs/images/export-dark.webp">
+     <img src="docs/images/export-light.webp" width="640" alt="The export settings, open below the toolbar">
+   </picture>
+
 6. Press ⌘E to export.
 
 The result is saved as `<name>-cut.mp4`. Existing files are never replaced.
