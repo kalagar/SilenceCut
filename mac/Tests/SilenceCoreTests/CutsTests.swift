@@ -84,10 +84,25 @@ private let cuts = Cuts(duration: 10, pauses: [2..<3, 5..<7])
 
 @Test func exportNamesNeverCollide() {
     let source = URL(fileURLWithPath: "/videos/talk.one.mov")
+    let folder = URL(fileURLWithPath: "/exports")
     var taken: Set<String> = []
     for expected in ["talk.one-cut.mp4", "talk.one-cut 2.mp4", "talk.one-cut 3.mp4"] {
-        let name = Cuts.freeName(for: source) { taken.contains($0.lastPathComponent) }.lastPathComponent
-        #expect(name == expected)
+        let name = Cuts.freeName(for: source, in: folder) { taken.contains($0.path) }.path
+        #expect(name == "/exports/" + expected)
         taken.insert(name)
     }
+}
+
+@Test func exportSettingsPickBitrates() throws {
+    var settings = ExportSettings()
+    #expect(settings.rates == nil && settings.estimatedBytes(seconds: 60) == nil)
+    settings.target = .youtube
+    #expect(settings.rates == .init(video: 8, audio: 192, sampleRate: 48_000))
+    #expect(settings.estimatedBytes(seconds: 10) == 10_240_000)
+    settings.quality = .ultra
+    #expect(settings.rates?.video == 35)
+    settings.target = .custom
+    settings.customVideo = 9999
+    #expect(settings.rates?.video == 200)
+    #expect(try JSONDecoder().decode(ExportSettings.self, from: JSONEncoder().encode(settings)) == settings)
 }

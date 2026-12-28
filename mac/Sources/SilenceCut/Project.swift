@@ -46,6 +46,15 @@ final class Project {
         }
     }
     private(set) var export = Export.none
+    /// Remembered between launches.
+    var exportSettings = Project.savedExportSettings() {
+        didSet { UserDefaults.standard.set(try? JSONEncoder().encode(exportSettings), forKey: "exportSettings") }
+    }
+
+    private static func savedExportSettings() -> ExportSettings {
+        UserDefaults.standard.data(forKey: "exportSettings")
+            .flatMap { try? JSONDecoder().decode(ExportSettings.self, from: $0) } ?? ExportSettings()
+    }
 
     private(set) var showsCut = false
     private(set) var isPlaying = false
@@ -213,11 +222,11 @@ final class Project {
     /// Uses the settings of this moment; later changes don't affect a running export.
     func startExport() {
         guard canExport, let source = asset?.url else { return }
-        let (cuts, speed) = (cuts, speed)
+        let (cuts, speed, settings) = (cuts, speed, exportSettings)
         export = .running(0)
         exportTask = Task {
             do {
-                let result = try await cuts.export(source, speed: speed) { progress in
+                let result = try await cuts.export(source, speed: speed, settings: settings) { progress in
                     Task { @MainActor in
                         if case .running = self.export { self.export = .running(progress) }
                     }

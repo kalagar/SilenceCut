@@ -1,5 +1,6 @@
 // Answers the plan's "Test first" questions for one video, without the app's window.
-// usage: bench pauses|speed|play|export VIDEO [seconds, or the speed to export at]
+// usage: bench pauses|speed|play VIDEO [seconds]
+//        bench export VIDEO [speed] [platform] [quality] [h264|hevc]
 import AVFoundation
 import SilenceCore
 
@@ -70,7 +71,11 @@ case "play":
 
 case "export":
     let speed = arguments.count > 3 ? Double(arguments[3])! : 1
-    let result = try await cuts.export(asset.url, speed: speed)
+    var settings = ExportSettings()
+    if arguments.count > 4 { settings.target = .init(rawValue: arguments[4])! }
+    if arguments.count > 5 { settings.quality = .init(rawValue: arguments[5])! }
+    if arguments.count > 6 { settings.codec = .init(rawValue: arguments[6])! }
+    let result = try await cuts.export(asset.url, speed: speed, settings: settings)
     print("expected \(cuts.newDuration / speed) s: \(result.path)")
 
 default: fatalError("unknown mode \(arguments[1])")
