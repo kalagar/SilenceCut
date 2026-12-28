@@ -24,8 +24,8 @@ Private and local: videos stay on the user's computer.
 - Users set how quiet and how long a pause must be before it is cut, and the breathing room left around each cut.
 - Single pauses can be kept, and the result previewed before export.
 - Preview and export run at 1× to 2× speed.
-- Results are saved as `<name>-cut.mp4` next to the video. Existing files are never replaced.
-- Export uses Apple's highest H.264 quality; platform presets are planned.
+- Results are saved as `<name>-cut.mp4`, next to the video or in a chosen folder. Existing files are never replaced.
+- Export is H.264 or HEVC, at Apple's highest quality, a platform preset (YouTube, Instagram, TikTok, Facebook, X, LinkedIn) or a custom bitrate.
 - Distribution goal: a ready-to-use download that non-technical creators can just open. Not true yet: it is built from source.
 - Main screen plan: `docs/main-screen-plan.md`.
 

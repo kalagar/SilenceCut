@@ -117,7 +117,7 @@ Run it with `mac/run.sh`, or `mac/run.sh some-video.mov`. Measured on an M1 Pro 
 2. **Long videos stay quick.** A 2-hour video with 2,314 pauses is read in about 5 seconds; each slider step takes under 10 ms.
 3. **Detection matches the old Electron app.** The same 60 pauses, with edges within 0.001 seconds. The one difference: picture that runs on after the sound ends is now cut too.
 
-The prototype has no sidebar yet. Export saves an MP4 at Apple's highest H.264 quality; the platform and quality menu is still to come.
+The prototype has no sidebar yet. Export settings are in one popover beside Export: platform and quality, or a custom bitrate; H.264 or HEVC; and the save folder.
 
 ## Open decisions
 

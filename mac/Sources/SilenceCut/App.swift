@@ -50,6 +50,7 @@ struct ContentView: View {
     let project: Project
     @Binding var isChoosing: Bool
     @State private var isTargeted = false
+    @State private var showsExportSettings = false
     @FocusState private var isFocused: Bool
     @Environment(\.undoManager) private var undo
 
@@ -150,12 +151,27 @@ struct ContentView: View {
             }
             if project.phase == .ready {
                 ToolbarItem(placement: .primaryAction) {
+                    Button(exportSummary) { showsExportSettings = true }
+                        .help("Choose the quality, format and folder of the exported video")
+                        .popover(isPresented: $showsExportSettings, arrowEdge: .bottom) {
+                            ExportSettingsView(project: project, length: newLength)
+                        }
+                }
+                ToolbarSpacer(.fixed, placement: .primaryAction)
+                ToolbarItem(placement: .primaryAction) {
                     Button { project.startExport() } label: { Text("Export").foregroundStyle(Color.onGold) }
                         .buttonStyle(.glassProminent).tint(.gold).disabled(!project.canExport)
-                        .help("Save the cut video next to the original")
+                        .help("Save the cut video as a new file")
                 }
             }
         }
+    }
+
+    private var exportSummary: String {
+        let settings = project.exportSettings
+        if settings.target.isPlatform { return "\(settings.target.name) · \(settings.quality.name)" }
+        guard settings.target == .custom, let rates = settings.rates else { return settings.target.name }
+        return "\(rates.video.formatted()) Mbps"
     }
 
     // MARK: Before a video is ready

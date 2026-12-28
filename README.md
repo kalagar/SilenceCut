@@ -32,9 +32,14 @@ cp -R mac/.build/SilenceCut.app /Applications/
 3. Click a pause on the waveform to keep it. Click it again to cut it.
 4. Switch between **Original** and **Cut** to compare. Pick a speed from 1× to 2× if you want;
    it applies to the export too.
-5. Press ⌘E to export.
+5. Click the button beside **Export** to choose how the video is saved:
+   * **Export for**: best quality, a platform (YouTube, Instagram, TikTok, Facebook, X or LinkedIn)
+     in four quality levels, or your own bitrate.
+   * **Format**: H.264 plays everywhere. HEVC looks better at the same size.
+   * **Save to**: next to the video, or a folder you choose.
+6. Press ⌘E to export.
 
-The result is saved as `<name>-cut.mp4` next to the video. Existing files are never replaced.
+The result is saved as `<name>-cut.mp4`. Existing files are never replaced.
 
 | Key | Action |
 | --- | --- |
@@ -43,8 +48,7 @@ The result is saved as `<name>-cut.mp4` next to the video. Existing files are ne
 | Return | Keep or cut the pause at the playhead |
 | ⌘+ / ⌘− / ⌘0 | Zoom in, zoom out, show the whole video |
 
-The app opens one video at a time. Exports are H.264 at Apple's highest quality, with no other
-formats or bitrates to choose from yet.
+The app opens one video at a time. Platform and custom exports turn HDR into standard color.
 
 ## Tests
 
